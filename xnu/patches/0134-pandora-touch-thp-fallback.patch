@@ -3,7 +3,7 @@ index b7cee69..3eb7f58 100644
 --- a/bsd/dev/pandora_touch.c
 +++ b/bsd/dev/pandora_touch.c
 @@ -16,6 +16,12 @@
-  *   bit 1  vote L4I_E0 on (1.8 V, high power mode) through RPMh, apps RSC DRV 2
+  *   bit 1  vote L4B_E0 on (1.8 V, high power mode) through RPMh, apps RSC DRV 2
   *   bit 2  run: SPI set-up, avdd, reset, TouchComm identify, application info, touch
   *          report config, then report touches to SweetHIDTouch
 + *   bit 3  also keep the firmware's THP frames (report 0xc0: 64-byte header, then the

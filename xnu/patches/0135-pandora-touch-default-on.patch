@@ -9,7 +9,7 @@ index 3eb7f58..8788a59 100644
 - * Boot-arg pandora_touch (bit mask, default 0 = off):
 + * Boot-arg pandora_touch (bit mask, default 0xf; 0 = off):
   *   bit 0  probe: print GCC, SE and pin state (votes the wrapper 4 clocks on)
-  *   bit 1  vote L4I_E0 on (1.8 V, high power mode) through RPMh, apps RSC DRV 2
+  *   bit 1  vote L4B_E0 on (1.8 V, high power mode) through RPMh, apps RSC DRV 2
   *   bit 2  run: SPI set-up, avdd, reset, TouchComm identify, application info, touch
 @@ -1555,7 +1555,7 @@ pt_ic_start(void)
  static void

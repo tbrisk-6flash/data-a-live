@@ -26,9 +26,11 @@ import hashlib, json, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import adt  # noqa: E402
 
-# Phone: the contiguous 5 GiB bank with no reservations (DT_FINDINGS.md; same bank as ios-fuxi).
-PHYS_BASE = 0x8c0000000
-MEM_SIZE = 0x140000000
+# CANOE (OnePlus Ace 7 Pro): the cleanest DDR bank above 4G from the phone's live /memory minus
+# reserved-memory: 0x980000000..0xb00000000 = 6.44 GiB with NO reserved region inside (computed from
+# canoe-live.dtb). pandora's 0x8c0000000 bank is NOT clean here (mpss/camera/video reserved inside it).
+PHYS_BASE = 0x980000000
+MEM_SIZE = 0x180000000   # 6 GiB of the 6.44 GiB clean bank
 # QEMU twin (virt RAM starts at 0x40000000)
 QEMU_PHYS_BASE = 0xb0000000
 QEMU_MEM_SIZE = 0x4d000000
@@ -41,8 +43,8 @@ PANIC_LOG_SIZE = 0x100000
 # --highmem (phone only): the whole upper DDR bank. The live FDT memory node is
 # <0x80000000 2G>, <0x1_00000000 0xfcc00000>; every fixed reserved-memory
 # carve-out is in the low bank and the dynamic pools are limited below 4G.
-HIGH_PHYS_BASE = 0x100000000
-HIGH_MEM_SIZE = 0xfcc00000
+HIGH_PHYS_BASE = 0x980000000
+HIGH_MEM_SIZE = 0x180000000
 # /arm-io children are relative to this; it must not be 0 (serial_init bails)
 SOC_BASE = 0x01000000
 
@@ -53,7 +55,7 @@ DSP_SHM, DSP_SHM_SIZE = 0xb0000000, 0x100000
 GICD, GICD_SIZE = 0x17000000, 0x10000
 GICR, GICR_SIZE = 0x17080000, 0x200000   # 8 redistributors, stride 0x40000
 FB, FB_SIZE = 0xfc800000, 0x2b00000      # splash_region; ARGB8888, measured by shim/hello
-FB_W, FB_H, FB_STRIDE = 1220, 2656, 1220 * 4
+FB_W, FB_H, FB_STRIDE = 1272, 2772, 1272 * 4
 QEMU_FB, QEMU_FB_SIZE = 0x9c000000, 0x1700000
 QEMU_FB_W, QEMU_FB_H, QEMU_FB_STRIDE = 1080, 2400, 1080 * 4
 PANDORA_ECID = 0x50414e444f524101  # 'PANDORA' + 1, synthetic

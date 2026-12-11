@@ -74,7 +74,7 @@ index 0000000..ba59015
 + * TouchComm (v1 or v2, detected) over SPI on QUPv3 wrapper 4 SE0 (0x01a80000), FIFO mode,
 + * polled. Hardware from the live DT (device/DT_FINDINGS.md):
 + *   IRQ    TLMM GPIO 158, active low        reset  GPIO 66, active low
-+ *   avdd   fixed regulator, GPIO 117 high   iovdd  RPMh LDO "L4I_E0" 1.8 V (pmh0110_i_l4)
++ *   avdd   fixed regulator, GPIO 117 high   iovdd  RPMh LDO "L4B_E0" 1.8 V (pmh0101_l4)
 + *   SPI    GPIO 48 MISO, 49 MOSI, 50 CLK, 51 CS, function 1 (qup4_se0), 6 mA, pull-down
 + * TLMM pins are 0x1000 apart from 0x0f100000: the downstream pinctrl-canoe.ko adds
 + * 0x100000 to the DT base 0x0f000000 (its pin table holds 0x100000 + 0x1000 * n), and
@@ -84,7 +84,7 @@ index 0000000..ba59015
 + *
 + * Boot-arg pandora_touch (bit mask, default 0 = off):
 + *   bit 0  probe: print GCC, SE and pin state (votes the wrapper 4 clocks on)
-+ *   bit 1  vote L4I_E0 on (1.8 V, high power mode) through RPMh, apps RSC DRV 2
++ *   bit 1  vote L4B_E0 on (1.8 V, high power mode) through RPMh, apps RSC DRV 2
 + *   bit 2  run: SPI set-up, avdd, reset, TouchComm identify, application info, touch
 + *          report config, then report touches to SweetHIDTouch
 + * pandora_steps=MS: before the first access to each new register region print its
@@ -116,8 +116,8 @@ index 0000000..ba59015
 +#define PT_CMDDB_SIZE 0x20000u
 +#define PT_GPIO(n)    ((uint32_t)(n) * 0x1000u)
 +#define PT_IRQ        158u
-+#define PT_RESET      66u
-+#define PT_AVDD       117u
++#define PT_RESET      159u
++#define PT_AVDD       9u
 +#define PT_MAX        10u
 +#define PT_PRIORITY   92               /* BASEPRI_PREEMPT, as fuxi_touch */
 +
@@ -527,7 +527,7 @@ index 0000000..ba59015
 +	}
 +}
 +
-+/* ---- RPMh: L4I_E0 on ----------------------------------------------------------- */
++/* ---- RPMh: L4B_E0 on ----------------------------------------------------------- */
 +
 +/* Register layout per RSC major version (Linux rpmh-rsc.c ver_2_7 / ver_3_0). */
 +struct rh_layout {
@@ -630,7 +630,7 @@ index 0000000..ba59015
 +	uint32_t magic = pt_rd(rh_db, 4);
 +	printf("PANDORA TOUCH: cmd-db version=%#x magic=%#x\n", pt_rd(rh_db, 0), magic);
 +	uint32_t address = 0;
-+	if (magic != RH_DB_MAGIC || rh_lookup("L4I_E0", &address)) {
++	if (magic != RH_DB_MAGIC || rh_lookup("L4B_E0", &address)) {
 +		return ENODEV;
 +	}
 +	uint32_t tcs = RH_TCS_OFF;
@@ -682,7 +682,7 @@ index 0000000..ba59015
 +			delay(1);
 +		}
 +	}
-+	printf("PANDORA TOUCH: L4I_E0 1800 mV vote TCS%u done=%d irq=%#x cmd-status=%#x/%#x/%#x\n",
++	printf("PANDORA TOUCH: L4B_E0 1800 mV vote TCS%u done=%d irq=%#x cmd-status=%#x/%#x/%#x\n",
 +	    t, done, pt_rd(rh_drv, tcs + 4), cs[0], cs[1], cs[2]);
 +	if (!done) {
 +		return ETIMEDOUT;
@@ -1268,7 +1268,7 @@ index 0000000..ba59015
 +	pt_se_dump("before");
 +	if (mask & 2u) {
 +		err = pt_rpmh_vote();
-+		printf("PANDORA TOUCH: L4I_E0 vote -> %d\n", err);
++		printf("PANDORA TOUCH: L4B_E0 vote -> %d\n", err);
 +	}
 +	if (!(mask & 4u)) {
 +		goto out;

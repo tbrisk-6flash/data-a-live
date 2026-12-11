@@ -342,7 +342,7 @@ index ba59015..40c898b 100644
 + * TouchComm (v1 or v2, detected) over SPI on QUPv3 wrapper 4 SE0 (0x01a80000),
 + * polled through GPI DMA. Hardware from the live DT (device/DT_FINDINGS.md):
   *   IRQ    TLMM GPIO 158, active low        reset  GPIO 66, active low
-  *   avdd   fixed regulator, GPIO 117 high   iovdd  RPMh LDO "L4I_E0" 1.8 V (pmh0110_i_l4)
+  *   avdd   fixed regulator, GPIO 117 high   iovdd  RPMh LDO "L4B_E0" 1.8 V (pmh0101_l4)
   *   SPI    GPIO 48 MISO, 49 MOSI, 50 CLK, 51 CS, function 1 (qup4_se0), 6 mA, pull-down
 @@ -28,8 +28,12 @@
  #include <kern/sched_prim.h>
@@ -822,7 +822,7 @@ index ba59015..40c898b 100644
 +	return 0;
  }
  
- /* ---- RPMh: L4I_E0 on ----------------------------------------------------------- */
+ /* ---- RPMh: L4B_E0 on ----------------------------------------------------------- */
 @@ -550,7 +746,8 @@ pt_rpmh_vote(void)
  	unsigned ntcs = (config >> (6u * RH_DRV)) & 0x3fu, ncpt = (config >> 27) & 0x1fu;
  	printf("PANDORA TOUCH: RSC id=%#x (v%u.%u) solver=%#x config=%#x tcs=%u ncpt=%u\n",

@@ -1,0 +1,53 @@
+--- a/bsd/dev/pandora_touch.c
++++ b/bsd/dev/pandora_touch.c
+@@ -39,6 +39,8 @@
+ #include <arm/caches_internal.h>
+ 
+ extern vm_offset_t ml_io_map(vm_offset_t, vm_size_t);
++extern vm_offset_t ml_io_map_unmappable(vm_offset_t, vm_size_t, uint32_t);
++extern void ml_io_unmap(vm_offset_t, vm_size_t);
+ extern ppnum_t pmap_find_phys(pmap_t pmap, addr64_t va);
+ extern kern_return_t thread_terminate(thread_t);
+ extern void sweet_hid_touch(int finger, int down, int x, int y);
+@@ -749,9 +751,14 @@
+ pt_rpmh_vote(void)
+ {
+ 	pt_step("apps RSC DRV 2", PT_RSC_PA);
+-	rh_drv = ml_io_map(PT_RSC_PA, 0x10000);
+-	rh_db = ml_io_map(PT_CMDDB_PA, PT_CMDDB_SIZE);
+-	if (!rh_drv || !rh_db) {
++	rh_drv = ml_io_map_unmappable(PT_RSC_PA, 0x10000, 0x2 /* VM_WIMG_IO */);
++	/* aop_cmd_db_region is inside memory the hypervisor owns under fastboot boot:
++	 * the first read of 0x81c60000 takes the whole SoC down (measured with
++	 * pandora_steps=800: log ended at 'first access to cmd-db at 0x81c60000').
++	 * Map it like the other windows and skip the vote when it is not readable;
++	 * the rail the bootloader turned on stays on. */
++	rh_db = ml_io_map_unmappable(PT_CMDDB_PA, PT_CMDDB_SIZE, 0x2 /* VM_WIMG_IO */);
++	if (!rh_drv) {
+ 		return ENOMEM;
+ 	}
+ 	uint32_t id = pt_rd(rh_drv, 0), config = pt_rd(rh_drv, 0x0c);
+@@ -765,6 +772,10 @@
+ 		printf("PANDORA TOUCH: RSC layout not known; not voting\n");
+ 		return ENODEV;
+ 	}
++	if (!rh_db) {
++		printf("PANDORA TOUCH: cmd-db not mappable; not voting L4B_E0\n");
++		return ENODEV;
++	}
+ 	pt_step("cmd-db", PT_CMDDB_PA);
+ 	uint32_t magic = pt_rd(rh_db, 4);
+ 	printf("PANDORA TOUCH: cmd-db version=%#x magic=%#x\n", pt_rd(rh_db, 0), magic);
+@@ -1571,9 +1582,9 @@
+ 	(void)PE_parse_boot_argn("pandora_thp_flip", &pt.thp_flip, sizeof(pt.thp_flip));
+ 	printf("PANDORA TOUCH: pandora_touch=%#x, starting in %u s\n", mask, delay_s);
+ 	pt_sleep(delay_s * 1000u);
+-	pt.gcc = ml_io_map(PT_GCC_PA, 0x1f0000);
+-	pt.tlmm = ml_io_map(PT_TLMM_PA, 0xa0000);
+-	pt.se = ml_io_map(PT_SE_PA, 0x4000);
++	pt.gcc = ml_io_map_unmappable(PT_GCC_PA, 0x1f0000, 0x2 /*VM_WIMG_IO*/);
++	pt.tlmm = ml_io_map_unmappable(PT_TLMM_PA, 0x202000 /* whole TLMM */, 0x2 /*VM_WIMG_IO*/);
++	pt.se = ml_io_map_unmappable(PT_SE_PA, 0x4000, 0x2 /*VM_WIMG_IO*/);
+ 	if (!pt.gcc || !pt.tlmm || !pt.se) {
+ 		goto out;
+ 	}
